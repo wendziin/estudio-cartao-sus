@@ -1,0 +1,14 @@
+{
+  "name": "estudio-cartao-sus",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Estúdio do Cartão SUS — PWA para personalizar o cartão do SUS com frente/verso, código de barras e export PNG/PDF.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "icons": "node scripts/generate-icons.mjs"
+  }
+}
