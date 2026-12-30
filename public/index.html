@@ -336,6 +336,22 @@
     .cp-chip.active {
       box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #0284c7;
     }
+    /* Click-to-configure highlight pulse */
+    @keyframes jumpPulse {
+      0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.55); border-color: #0ea5e9; }
+      60% { box-shadow: 0 0 0 6px rgba(14, 165, 233, 0); border-color: #0ea5e9; }
+      100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+    }
+    .jump-highlight {
+      animation: jumpPulse 0.9s ease-out 2;
+      border-radius: 0.65rem;
+      outline: 2px solid rgba(14, 165, 233, 0.65);
+      outline-offset: 2px;
+    }
+    #frontStrip, #backStrip {
+      pointer-events: auto !important;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body class="text-slate-800 min-h-screen antialiased">
@@ -362,6 +378,10 @@
           </button>
           <button id="btnSaveConfig" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/25 transition">
             💾 Salvar
+          </button>
+          <button id="btnInstallApp" type="button" class="hidden items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/30 transition">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+            Instalar App
           </button>
           <div class="relative">
             <button id="btnProjectMenu" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-200 hover:bg-slate-800 transition">
@@ -391,11 +411,6 @@
             </div>
           </div>
         </div>
-
-        <button id="btnInstallApp" type="button" class="hidden items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/30 transition">
-          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
-          Instalar App
-        </button>
 
         <div class="inline-flex flex-wrap items-center gap-1.5">
           <button id="btnExportFront" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
@@ -4116,6 +4131,116 @@
       btnNow.addEventListener('click', () => applyAutoThemeFromBg(true));
       window.__applyAutoThemeFromBg = applyAutoThemeFromBg;
       window.__maybeAutoThemeFromBg = () => applyAutoThemeFromBg(false);
+    })();
+
+    // Click-to-Configure: click any element on the card preview to jump to its exact setting
+    (function initPreviewClickToConfig() {
+      const TARGET_MAP = [
+        { selector: '#boxName', tab: 'usuario', inputId: 'userName', label: 'Nome do usuário' },
+        { selector: '#boxMetaRow', tab: 'usuario', inputId: 'userDob', label: 'Data de nascimento / Sexo' },
+        { selector: '#boxCns', tab: 'usuario', inputId: 'userCns', label: 'Número do CNS' },
+        { selector: '#boxBarcodeWrap', tab: 'usuario', inputId: 'barcodeColor', label: 'Código de barras' },
+        { selector: '#dragDataBox', tab: 'usuario', inputId: 'boxBgColor', label: 'Caixa de dados' },
+        { selector: '#dragAutismFront, #dragAutismBack', tab: 'usuario', inputId: 'showAutismSymbol', label: 'Símbolo TEA / Autismo' },
+        { selector: '#dragFrontLogo', tab: 'logos', inputId: 'frontLogoColor', label: 'Logo SUS (Frente)' },
+        { selector: '#dragBackLogo', tab: 'logos', inputId: 'backLogoColor', label: 'Logo SUS (Verso)' },
+        { selector: '#dragFrontTitle', tab: 'textos', inputId: 'frontTitleText', label: 'Título da frente' },
+        { selector: '#dragBadge', tab: 'textos', inputId: 'badgeText', label: 'Selo Disque Saúde' },
+        { selector: '#dragLegal', tab: 'textos', inputId: 'legalLine1', label: 'Avisos legais (Verso)' },
+        { selector: '#frontStrip', tab: 'tema', inputId: 'stripFrontText', label: 'Faixa da frente' },
+        { selector: '#backStrip', tab: 'tema', inputId: 'stripBackText', label: 'Faixa do verso' },
+        { selector: '#cardFront, #cardBack', tab: 'tema', inputId: 'bgColor', label: 'Fundo do tema' }
+      ];
+
+      function switchToTab(tabName) {
+        const tabBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+        if (tabBtn) {
+          tabBtn.click();
+          return;
+        }
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tabName}`));
+      }
+
+      function focusAndHighlight(inputId, label) {
+        const el = document.getElementById(inputId);
+        if (!el) return;
+        const container = el.closest('label') || el.closest('div') || el;
+        container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        container.classList.remove('jump-highlight');
+        void container.offsetWidth;
+        container.classList.add('jump-highlight');
+        setTimeout(() => container.classList.remove('jump-highlight'), 1900);
+        if (el.tagName === 'INPUT' && (el.type === 'text' || el.type === 'number') && !el.disabled) {
+          setTimeout(() => {
+            try { el.focus({ preventScroll: true }); } catch (e) {}
+          }, 180);
+        }
+        if (label && typeof showToast === 'function') {
+          showToast(`Editando: ${label}`);
+        }
+      }
+
+      function triggerJumpForTarget(targetEl) {
+        if (window.__uiLocked || !targetEl || !targetEl.closest) return;
+        for (const rule of TARGET_MAP) {
+          if (targetEl.closest(rule.selector)) {
+            switchToTab(rule.tab);
+            setTimeout(() => focusAndHighlight(rule.inputId, rule.label), 50);
+            break;
+          }
+        }
+      }
+
+      let downX = 0;
+      let downY = 0;
+      let lastTapTime = 0;
+      let lastTapRule = null;
+      let lastHandledAt = 0;
+
+      function findRule(targetEl) {
+        if (!targetEl || !targetEl.closest) return null;
+        return TARGET_MAP.find(r => targetEl.closest(r.selector)) || null;
+      }
+
+      ['cardFront', 'cardBack'].forEach((cardId) => {
+        const card = document.getElementById(cardId);
+        if (!card) return;
+
+        // Desktop double-click
+        card.addEventListener('dblclick', (e) => {
+          if (window.__uiLocked) return;
+          lastHandledAt = Date.now();
+          triggerJumpForTarget(e.target);
+        }, true);
+
+        // Mobile/touch double-tap (fires smoothly without needing a separate button)
+        card.addEventListener('pointerdown', (e) => {
+          downX = e.clientX;
+          downY = e.clientY;
+        }, true);
+        card.addEventListener('pointerup', (e) => {
+          if (window.__uiLocked) return;
+          if (Date.now() - lastHandledAt < 400) return;
+          const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+          if (dist > 8) {
+            lastTapTime = 0;
+            lastTapRule = null;
+            return;
+          }
+          const rule = findRule(e.target);
+          const now = Date.now();
+          if (rule && rule === lastTapRule && (now - lastTapTime) < 350) {
+            lastTapTime = 0;
+            lastTapRule = null;
+            lastHandledAt = now;
+            triggerJumpForTarget(e.target);
+          } else {
+            lastTapTime = now;
+            lastTapRule = rule;
+          }
+        }, true);
+      });
     })();
   </script>
   <script>
