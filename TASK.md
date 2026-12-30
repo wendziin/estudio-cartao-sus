@@ -10,7 +10,7 @@ Transformar o arquivo único "Personalizador de Cartão do SUS (2).html" em um r
 - [x] Adicionar tags PWA, manifesto, service worker, ícones e botão "Instalar App"
 - [x] Servidor Node estático sem dependências com `/healthz` e fallback SPA
 - [x] Testar servidor local com curl
-- [ ] Criar repositório no GitHub e fazer push
+- [x] Criar repositório no GitHub e fazer push
 - [ ] Deploy no Render (feito pelo usuário no painel)
 
 ## Log
@@ -28,6 +28,8 @@ Transformar o arquivo único "Personalizador de Cartão do SUS (2).html" em um r
   - `/nope.js` → 404
   - `/qualquer-rota` → 200 `text/html` (fallback SPA)
   - HTML servido contém "Estúdio do Cartão SUS" (grep → 3)
+- Commit e push — `gh repo create wendziin/estudio-cartao-sus --public --source=. --remote=origin --push` → `https://github.com/wendziin/estudio-cartao-sus`, `* [new branch] HEAD -> main` — exit 0
+- Conferência remota — `gh repo view wendziin/estudio-cartao-sus` → PUBLIC, branch `main`; `gh api .../contents` lista `.gitignore LICENSE README.md TASK.md package.json public render.yaml scripts server.mjs` — exit 0
 
 ## Unverified / Pending
 - **Renderização no navegador e instalação PWA**: não testado em navegador (sem Chrome no ambiente). O app não foi aberto visualmente.
@@ -41,4 +43,4 @@ Transformar o arquivo único "Personalizador de Cartão do SUS (2).html" em um r
 | Só 2 de 4 ícones gerados e servidor não subiu | cadeia com `&` no fim rodou em background e foi cortada | rodar comando em foreground e usar processo em background separado | 4 ícones listados em `public/icons`; servidor respondeu 200 em `/healthz` |
 
 ## Current State
-Repositório `~/estudio-cartao-sus` contém o app completo em `public/index.html`, PWA (manifest, service worker, 4 ícones) e servidor Node sem dependências. Testado localmente por curl: todas as rotas retornam os status/MIME esperados. Não verificado: aparência/uso no navegador, instalação PWA e deploy no Render.
+Repositório criado em https://github.com/wendziin/estudio-cartao-sus (público, branch `main`). Contém o app em `public/index.html`, PWA (manifest, service worker, 4 ícones), servidor Node sem dependências e `render.yaml`. Testado localmente por curl: todas as rotas retornam os status/MIME esperados. Push conferido com `gh`. Não verificado: aparência/uso no navegador, instalação PWA e deploy no Render.
