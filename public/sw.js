@@ -1,5 +1,5 @@
 /* Service worker do Estúdio do Cartão SUS — shell offline e cache de CDNs. */
-const CACHE = 'estudio-cartao-sus-v2';
+const CACHE = 'estudio-cartao-sus-v3';
 const SHELL = [
   '/',
   '/index.html',

@@ -793,6 +793,19 @@
               Zoom da imagem (<span id="valBgScale">100</span>%)
               <input id="bgScale" type="range" min="100" max="220" value="100" class="mt-1 w-full" />
             </label>
+            <div class="col-span-2 grid grid-cols-2 gap-2 pt-1">
+              <label class="text-xs text-slate-600 block">
+                Posição X (<span id="valBgOffsetX">0</span>%)
+                <input id="bgOffsetX" type="range" min="-50" max="50" value="0" class="mt-1 w-full" />
+              </label>
+              <label class="text-xs text-slate-600 block">
+                Posição Y (<span id="valBgOffsetY">0</span>%)
+                <input id="bgOffsetY" type="range" min="-50" max="50" value="0" class="mt-1 w-full" />
+              </label>
+            </div>
+            <div class="col-span-2 flex justify-end">
+              <button id="btnCenterBg" type="button" class="text-[11px] font-medium px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 text-slate-600 transition">Centralizar fundo</button>
+            </div>
             <label class="block text-xs text-slate-600">
               Arredondamento dos cantos (<span id="valRadius">22</span>px)
               <input id="cardRadius" type="range" min="0" max="36" value="22" class="mt-1 w-full" />
@@ -1257,6 +1270,8 @@
       bgColorAlpha: 100,
       bgOverlay: 20,
       bgScale: 100,
+      bgOffsetX: 0,
+      bgOffsetY: 0,
       cardRadius: 22,
       stripColor: '#F5CA18',
       stripColorAlpha: 100,
@@ -1583,6 +1598,10 @@
         backBg.style.backgroundImage = `url(${state.bgImage})`;
         frontBg.style.backgroundSize = `${state.bgScale}%`;
         backBg.style.backgroundSize = `${state.bgScale}%`;
+        const posX = 50 + (Number(state.bgOffsetX) || 0);
+        const posY = 50 + (Number(state.bgOffsetY) || 0);
+        frontBg.style.backgroundPosition = `${posX}% ${posY}%`;
+        backBg.style.backgroundPosition = `${posX}% ${posY}%`;
       } else {
         const bgVal = state.bgPreset ? PRESETS[state.bgPreset] : hexToRgba(state.bgColor, state.bgColorAlpha / 100);
         frontBg.style.backgroundImage = state.bgPreset ? bgVal : 'none';
@@ -1734,6 +1753,8 @@
       // Update labels
       document.getElementById('valOverlay').textContent = state.bgOverlay;
       document.getElementById('valBgScale').textContent = state.bgScale;
+      const elValX = document.getElementById('valBgOffsetX'); if (elValX) elValX.textContent = Number(state.bgOffsetX) || 0;
+      const elValY = document.getElementById('valBgOffsetY'); if (elValY) elValY.textContent = Number(state.bgOffsetY) || 0;
       document.getElementById('valRadius').textContent = state.cardRadius;
       document.getElementById('valNameFontSize').textContent = state.nameFontSize;
       document.getElementById('valMetaFontSize').textContent = state.metaFontSize;
@@ -1793,7 +1814,7 @@
 
     function syncInputsFromState() {
       const map = {
-        bgColor: 'bgColor', bgOverlay: 'bgOverlay', bgScale: 'bgScale', cardRadius: 'cardRadius',
+        bgColor: 'bgColor', bgOverlay: 'bgOverlay', bgScale: 'bgScale', bgOffsetX: 'bgOffsetX', bgOffsetY: 'bgOffsetY', cardRadius: 'cardRadius',
         stripColor: 'stripColor', stripTextColor: 'stripTextColor',
         stripFrontText: 'stripFrontText', stripBackText: 'stripBackText',
         stripFrontFontSize: 'stripFrontFontSize', stripBackFontSize: 'stripBackFontSize',
@@ -1843,6 +1864,18 @@
     bindInput('bgColor', 'bgColor', false, true);
     bindInput('bgOverlay', 'bgOverlay', true);
     bindInput('bgScale', 'bgScale', true);
+    bindInput('bgOffsetX', 'bgOffsetX', true);
+    bindInput('bgOffsetY', 'bgOffsetY', true);
+    const btnCenterBg = document.getElementById('btnCenterBg');
+    if (btnCenterBg) {
+      btnCenterBg.addEventListener('click', () => {
+        state.bgOffsetX = 0;
+        state.bgOffsetY = 0;
+        syncInputsFromState();
+        render();
+        showToast('Fundo centralizado!');
+      });
+    }
     bindInput('cardRadius', 'cardRadius', true);
     bindInput('stripColor', 'stripColor');
     bindInput('stripTextColor', 'stripTextColor');
@@ -2370,7 +2403,9 @@
             const finalW = (img.width / img.height) * finalH;
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = 'high';
-            ctx.drawImage(img, ox + (w - finalW) / 2, oy + (h - finalH) / 2, finalW, finalH);
+            const offX = ((Number(state.bgOffsetX) || 0) / 100) * (w - finalW);
+            const offY = ((Number(state.bgOffsetY) || 0) / 100) * (h - finalH);
+            ctx.drawImage(img, ox + (w - finalW) / 2 + offX, oy + (h - finalH) / 2 + offY, finalW, finalH);
             res();
           };
           img.onerror = res;
